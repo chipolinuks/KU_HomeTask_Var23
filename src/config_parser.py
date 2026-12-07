@@ -17,7 +17,7 @@ JSON_INDENT = 2
 
 
 class ConfigParser(Parser):
-    """парсер конфигурационного языка на основе БНФ варианта 23"""
+    """парсер конфигурационного языка на основе БНФ"""
 
     tokens = ConfigLexer.tokens
 
@@ -159,10 +159,10 @@ class ConfigParser(Parser):
     def error(self, token):
         """обработка синтаксических ошибок парсера"""
         if token:
-            print(f"синтаксическая ошибка на строке {token.lineno}: "
-                  f"неожиданный токен '{token.value}'")
+            print(f"syntax error at line {token.lineno}: "
+                  f"unexpected token '{token.value}'")
         else:
-            print("синтаксическая ошибка: неожиданный конец файла")
+            print("syntax error: unexpected end of file")
 
 
 def evaluate_expr(tokens, env):
@@ -177,21 +177,21 @@ def evaluate_expr(tokens, env):
         elif kind == 'name':
             name = token[1]
             if name not in env:
-                raise ValueError(f"неизвестная константа '{name}'")
+                raise ValueError(f"unknown constant '{name}'")
             stack.append(env[name])
         elif kind == 'op':
             if len(stack) < MIN_OPERANDS:
-                raise ValueError("недостаточно операндов")
+                raise ValueError("not enough operands")
             right = stack.pop()
             left = stack.pop()
             stack.append(apply_op(token[1], left, right))
         elif kind == 'func':
             if len(stack) < MIN_ARGS:
-                raise ValueError("недостаточно аргументов")
+                raise ValueError("not enough arguments")
             arg = stack.pop()
             stack.append(apply_func(token[1], arg))
     if len(stack) != MIN_ARGS:
-        raise ValueError("выражение не вычислено до конца")
+        raise ValueError("expression not fully evaluated")
     return stack[0]
 
 
@@ -205,9 +205,9 @@ def apply_op(op, left, right):
         return left * right
     if op == OP_DIV:
         if right == ZERO:
-            raise ValueError("деление на ноль")
+            raise ValueError("division by zero")
         return left // right
-    raise ValueError(f"неизвестная операция '{op}'")
+    raise ValueError(f"unknown operation '{op}'")
 
 
 def apply_func(func, arg):
@@ -216,7 +216,7 @@ def apply_func(func, arg):
         return chr(int(arg))
     if func == FUNC_LEN:
         return len(arg)
-    raise ValueError(f"неизвестная функция '{func}'")
+    raise ValueError(f"unknown function '{func}'")
 
 
 def evaluate_ast(node, env):
@@ -233,7 +233,7 @@ def evaluate_ast(node, env):
                 for name, val in node[1]}
     if kind == 'expr':
         return evaluate_expr(node[1], env)
-    raise ValueError(f"неизвестный узел '{kind}'")
+    raise ValueError(f"unknown node '{kind}'")
 
 
 def process_program(ast):

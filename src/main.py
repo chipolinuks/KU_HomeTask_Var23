@@ -1,8 +1,14 @@
 """главный модуль для запуска транслятора, принимает входной файл ключом -i, выводит JSON в stdout"""
 import sys
-import json
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from config_parser import ConfigParser, process_program, to_json
 from lexer import ConfigLexer
+
+EXIT_OK = 0
+EXIT_ERROR = 1
 
 
 def parse_args(argv):
@@ -21,8 +27,8 @@ def main():
     """точка входа чтение файла парсинг и вывод JSON"""
     input_file = parse_args(sys.argv)
     if not input_file:
-        print("использование: python main.py -i <файл>")
-        sys.exit(1)
+        print("usage: python main.py -i <file>", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
 
     with open(input_file, 'r', encoding='utf-8') as f:
         data = f.read()
@@ -32,11 +38,14 @@ def main():
 
     try:
         ast = parser.parse(lexer.tokenize(data))
+        if ast is None:
+            print("parse failed", file=sys.stderr)
+            sys.exit(EXIT_ERROR)
         result = process_program(ast)
         print(to_json(result))
     except Exception as e:
-        print(f"ошибка: {e}", file=sys.stderr)
-        sys.exit(1)
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
 
 
 if __name__ == '__main__':

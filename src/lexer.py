@@ -67,6 +67,6 @@ class ConfigLexer(Lexer):
 
     def error(self, token):
         """обработка и вывод лексических ошибок"""
-        print(f"ошибка на строке {self.lineno}: "
-              f"неожиданный символ '{token.value[0]}'")
+        print(f"lexical error at line {self.lineno}: "
+              f"unexpected char '{token.value[0]}'")
         self.index += 1
